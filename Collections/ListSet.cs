@@ -91,6 +91,15 @@ namespace BurcatProtocol.Collections
         /// </summary>
         public ListSet() : this([]) { }
 
+        /// <summary>Creates an unreferenced filtered copy, preserving the set's comparer and enumeration order.</summary>
+        [NotBurcatInvokable]
+        public ListSet<T> Filter(Func<T, bool> predicate)
+        {
+            ArgumentNullException.ThrowIfNull(predicate);
+            IEnumerable<T> values = this.Where(predicate);
+            return Comparer is null ? new(values) : new(values, Comparer);
+        }
+
         /// <inheritdoc/>
         public bool Add(T item)
         {

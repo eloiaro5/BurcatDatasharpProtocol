@@ -272,19 +272,28 @@ namespace BurcatProtocol.Cache
             BeforeConstructingEventArgs eventArgs = new(objectType, parameters);
             BeforeConstructing?.Invoke(null, eventArgs);
             parameters = eventArgs.Parameters;
+            IBurcatObject?[] constructedParameters = parameters;
+
+            IBurcatObject?[]? ApplyCandidate(ObjectMethod candidate, IBurcatObject? target, IBurcatObject?[] values)
+            {
+                IBurcatObject?[]? edited = ApplyConstructor(candidate, target, values);
+                if (edited is not null) constructedParameters = edited;
+                return edited;
+            }
 
             if (Constructors.TryGetValue(GuidList.FromType(objectType), out ConcurrentDictionary<ObjectMethod, byte>? constructors))
             {
                 foreach (ObjectMethod constructor in constructors.Keys)
                 {
-                    ActionResult result = constructor.TryDirectInvoke(null, parameters);
-                    if (result.SuccessfulExecution) { AfterConstructing?.Invoke(null, new(objectType, parameters, (ConstructorInfo)constructor.Method, result.Value)); return result.Value; }
+                    IBurcatObject?[] candidateParameters = parameters;
+                    ActionResult result = constructor.TryDirectInvoke(null, candidateParameters, ApplyCandidate);
+                    if (result.SuccessfulExecution) { AfterConstructing?.Invoke(null, new(objectType, constructedParameters, (ConstructorInfo)constructor.Method, result.Value)); return result.Value; }
                 }
 
                 foreach (ObjectMethod constructor in constructors.Keys)
                 {
-                    ActionResult result = constructor.TryInvoke(null, parameters, out IEnumerable<string> _);
-                    if (result.SuccessfulExecution) { AfterConstructing?.Invoke(null, new(objectType, parameters, (ConstructorInfo)constructor.Method, result.Value)); return result.Value; }
+                    ActionResult result = constructor.TryInvoke(null, parameters, out IEnumerable<string> _, ApplyCandidate);
+                    if (result.SuccessfulExecution) { AfterConstructing?.Invoke(null, new(objectType, constructedParameters, (ConstructorInfo)constructor.Method, result.Value)); return result.Value; }
                 }
 
                 AfterConstructing?.Invoke(null, new(objectType, parameters, null, null));
@@ -297,7 +306,19 @@ namespace BurcatProtocol.Cache
             }
         }
         public static event EventHandler<BeforeConstructingEventArgs>? BeforeConstructing;
+        /// <summary>Raised for each constructor candidate after parameter matching and before invocation.</summary>
+        public static event EventHandler<AtConstructingEventArgs>? AtConstructing;
         public static event EventHandler<AfterConstructingEventArgs>? AfterConstructing;
+
+        private static IBurcatObject?[]? ApplyConstructor(ObjectMethod candidate, IBurcatObject? target, IBurcatObject?[] parameters)
+        {
+            ConstructorInfo constructor = (ConstructorInfo)candidate.Method;
+            AtConstructingEventArgs args = new(candidate.DeclaringType, parameters, constructor);
+            AtConstructing?.Invoke(null, args);
+            if (args.CalledConstructor is null) return null;
+            if (args.CalledConstructor != constructor) throw new InvalidOperationException("A constructor event may reject a candidate but cannot replace it.");
+            return args.Parameters ?? throw new InvalidOperationException("Constructor parameters cannot be null.");
+        }
 
         /// <summary>
         /// Executes a cached method or action on a Burcat object type.
@@ -333,12 +354,18 @@ namespace BurcatProtocol.Cache
             }
 
             BurcatList<string> failedMessages = [];
+            IBurcatObject?[]? ApplyCandidate(ObjectMethod candidate, IBurcatObject? target, IBurcatObject?[] values)
+            {
+                IBurcatObject?[]? edited = ApplyAction(candidate, target, values);
+                if (edited is not null) eventParameters = [.. eventArgs.Parameters.Take(genericTypes.Length), .. edited];
+                return edited;
+            }
             if (Methods.TryGetValue(key, out ConcurrentDictionary<ObjectMethod, byte>? methods))
             {
                 foreach (ObjectMethod method in methods.Keys)
                 {
                     LinkedList<ValidationResult> validations = [];
-                    ActionResult result = method.TryDirectInvoke(objectBDP, parameters);
+                    ActionResult result = method.TryDirectInvoke(objectBDP, parameters, ApplyCandidate);
                     if (result.Exception is not null) return RaiseAfterExecutingAction(objectType, objectBDP, name, eventParameters, (MethodInfo)method.Method, result);
                     else if (result.SuccessfulExecution)
                         if (Validator.TryValidateValue(result.Value, new ValidationContext(result.Value ?? NothingInstance.Instance), validations, method.ObjectValidations)) return RaiseAfterExecutingAction(objectType, objectBDP, name, eventParameters, (MethodInfo)method.Method, result);
@@ -348,7 +375,7 @@ namespace BurcatProtocol.Cache
                 foreach (ObjectMethod method in methods.Keys)
                 {
                     LinkedList<ValidationResult> validations = [];
-                    ActionResult result = method.TryInvoke(objectBDP, parameters, out IEnumerable<string> failedValidations);
+                    ActionResult result = method.TryInvoke(objectBDP, parameters, out IEnumerable<string> failedValidations, ApplyCandidate);
                     if (result.Exception is not null) return RaiseAfterExecutingAction(objectType, objectBDP, name, eventParameters, (MethodInfo)method.Method, result);
                     else if (result.SuccessfulExecution)
                         if (Validator.TryValidateValue(result.Value, new ValidationContext(result.Value ?? NothingInstance.Instance), validations, method.ObjectValidations)) return RaiseAfterExecutingAction(objectType, objectBDP, name, eventParameters, (MethodInfo)method.Method, result);
@@ -361,7 +388,19 @@ namespace BurcatProtocol.Cache
             else return RaiseAfterExecutingAction(objectType, objectBDP, name, eventParameters, null, ActionResult.Thrown(new NotInBurcatCacheException($"Method with name {name} in {objectType.Name} is not cached.")));
         }
         public static event EventHandler<BeforeExecutingActionEventArgs>? BeforeExecutingAction;
+        /// <summary>Raised for each action candidate after parameter matching and before invocation.</summary>
+        public static event EventHandler<AtExecutingActionEventArgs>? AtExecutingAction;
         public static event EventHandler<AfterExecutingActionEventArgs>? AfterExecutingAction;
+
+        private static IBurcatObject?[]? ApplyAction(ObjectMethod candidate, IBurcatObject? target, IBurcatObject?[] parameters)
+        {
+            MethodInfo action = (MethodInfo)candidate.Method;
+            AtExecutingActionEventArgs args = new(candidate.DeclaringType, target, action.Name, parameters, action);
+            AtExecutingAction?.Invoke(null, args);
+            if (args.CalledAction is null) return null;
+            if (args.CalledAction != action) throw new InvalidOperationException("An action event may reject a candidate but cannot replace it.");
+            return args.Parameters ?? throw new InvalidOperationException("Action parameters cannot be null.");
+        }
 
         private static ActionResult RaiseAfterExecutingAction(Type objectType, IBurcatObject? objectBDP, string name, IBurcatObject?[] parameters, MethodInfo? info, ActionResult result)
         {
@@ -606,8 +645,8 @@ namespace BurcatProtocol.Cache
 
             private List<ParameterInfo> Parameters { get; } = [];
 
-            public Type DeclaringType { get; }
-            public MethodBase Method { get; }
+            public Type DeclaringType { get; private set; }
+            public MethodBase Method { get; private set; }
             public Func<object?[], object?>? StaticDelegate { get; private set; }
             public Func<object, object?[], object?>? InstanceDelegate { get; private set; }
 
@@ -678,6 +717,9 @@ namespace BurcatProtocol.Cache
                     {
                         if (other.StaticDelegate is not null) StaticDelegate = other.StaticDelegate;
                         if (other.InstanceDelegate is not null) InstanceDelegate = other.InstanceDelegate;
+                        DeclaringType = other.DeclaringType;
+                        Method = other.Method;
+                        ActionValidations = other.ActionValidations;
                     }
 
                     return true;
@@ -692,7 +734,7 @@ namespace BurcatProtocol.Cache
                 return hash.ToHashCode();
             }
 
-            public ActionResult TryDirectInvoke(IBurcatObject? target, IBurcatObject?[] parameters)
+            public ActionResult TryDirectInvoke(IBurcatObject? target, IBurcatObject?[] parameters, Func<ObjectMethod, IBurcatObject?, IBurcatObject?[], IBurcatObject?[]?>? before = null)
             {
                 if (Parameters.Count == parameters.Length)
                 {
@@ -711,6 +753,11 @@ namespace BurcatProtocol.Cache
 
                     if (invokable)
                     {
+                        if (before is not null)
+                        {
+                            IBurcatObject?[]? edited = before(this, target, parameters);
+                            return edited is null ? ActionResult.Unsuccessful : TryDirectInvoke(target, edited);
+                        }
                         foreach (KeyValuePair<int, List<ValidationAttribute>> kvp in ParameterValidations)
                             if (!Validator.TryValidateValue(values[kvp.Key], new ValidationContext(values[kvp.Key] ?? NothingInstance.Instance), null, kvp.Value))
                                 return ActionResult.Unsuccessful;
@@ -737,7 +784,7 @@ namespace BurcatProtocol.Cache
                     ? null : new BurcatValidationException($"Validation failed before action {Method.Name} in {DeclaringType.Name}.", innerException: new BurcatException(validations[0].ErrorMessage ?? "No validation error message provided."));
             }
 
-            public ActionResult TryInvoke(IBurcatObject? target, IBurcatObject?[] parameters, out IEnumerable<string> validations)
+            public ActionResult TryInvoke(IBurcatObject? target, IBurcatObject?[] parameters, out IEnumerable<string> validations, Func<ObjectMethod, IBurcatObject?, IBurcatObject?[], IBurcatObject?[]?>? before = null)
             {
                 validations = [];
                 if (Parameters.Count == parameters.Length)
@@ -753,6 +800,11 @@ namespace BurcatProtocol.Cache
                     LinkedList<ValidationResult> failedValidations = [];
                     if (invokable)
                     {
+                        if (before is not null)
+                        {
+                            IBurcatObject?[]? edited = before(this, target, parameters);
+                            return edited is null ? ActionResult.Unsuccessful : TryInvoke(target, edited, out validations);
+                        }
                         foreach (KeyValuePair<int, List<ValidationAttribute>> kvp in ParameterValidations)
                             if (!Validator.TryValidateValue(values[kvp.Key], new ValidationContext(values[kvp.Key] ?? NothingInstance.Instance), failedValidations, kvp.Value))
                             { validations = failedValidations.Where(v => v.ErrorMessage is not null).Select(v => v.ErrorMessage!); return ActionResult.Unsuccessful; }

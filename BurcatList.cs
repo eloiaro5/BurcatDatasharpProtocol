@@ -72,6 +72,14 @@ namespace BurcatProtocol
         /// </summary>
         public BurcatList() : this([]) { }
 
+        /// <summary>Creates an unreferenced copy containing the items accepted by the predicate, in their original order.</summary>
+        [NotBurcatInvokable]
+        public BurcatList<T> Filter(Func<T, bool> predicate)
+        {
+            ArgumentNullException.ThrowIfNull(predicate);
+            return new(this.Where(predicate));
+        }
+
         /// <inheritdoc/>
         [NotBurcatInvokable]
         public T this[int index]

@@ -10,6 +10,8 @@ namespace BurcatProtocol.Transactions
     {
         private static ConcurrentDictionary<GuidList, ConcurrentStack<RollbackAction>> RollbackActions { get; } = [];
         private static AsyncLocal<bool> IsRollingBack { get; } = new();
+        /// <summary>Whether the current execution flow is running internally scheduled rollback compensation.</summary>
+        public static bool IsExecutingRollback => IsRollingBack.Value;
 
         private static bool IsLogicInCache { get; set; }
         private static object CacheLock { get; } = new();
@@ -61,6 +63,7 @@ namespace BurcatProtocol.Transactions
             if (RollbackActions.TryRemove(new([streamID, transactionID]), out ConcurrentStack<RollbackAction>? actions))
             {
                 List<Exception> exceptions = [];
+                bool previousRollback = IsRollingBack.Value;
                 IsRollingBack.Value = true;
 
                 try
@@ -77,7 +80,7 @@ namespace BurcatProtocol.Transactions
                         }
                     }
                 }
-                finally { IsRollingBack.Value = false; }
+                finally { IsRollingBack.Value = previousRollback; }
 
                 if (exceptions.Count != 0) throw new AggregateException("One or more rollback actions failed.", exceptions);
             }
