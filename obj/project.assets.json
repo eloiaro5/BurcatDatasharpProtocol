@@ -8,23 +8,23 @@
     "net10.0": []
   },
   "packageFolders": {
-    "C:\\Users\\eloi.carbo\\.nuget\\packages\\": {},
+    "C:\\Users\\eloic\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
+      "projectUniqueName": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
       "projectName": "BurcatProtocol",
-      "projectPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
-      "packagesPath": "C:\\Users\\eloi.carbo\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\obj\\",
+      "projectPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
+      "packagesPath": "C:\\Users\\eloic\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\eloi.carbo\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\eloic\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -49,7 +49,7 @@
         ]
       },
       "restoreAuditProperties": {
-        "enableAudit": "true",
+        "enableAudit": "false",
         "auditLevel": "low",
         "auditMode": "all"
       },
