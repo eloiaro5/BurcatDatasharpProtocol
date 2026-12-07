@@ -7,6 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Transactions\" />
+    <None Include="Cache\ConstructorAdditionEventArgs.cs" />
   </ItemGroup>
 </Project>

@@ -8,23 +8,23 @@
     "net10.0": []
   },
   "packageFolders": {
-    "C:\\Users\\eloic\\.nuget\\packages\\": {},
+    "C:\\Users\\eloi.carbo\\.nuget\\packages\\": {},
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
+      "projectUniqueName": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
       "projectName": "BurcatProtocol",
-      "projectPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
-      "packagesPath": "C:\\Users\\eloic\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\eloic\\source\\repos\\Burcat\\BurcatProtocol\\obj\\",
+      "projectPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\BurcatProtocol.csproj",
+      "packagesPath": "C:\\Users\\eloi.carbo\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\eloi.carbo\\source\\repos\\Burcat\\BurcatProtocol\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
       ],
       "configFilePaths": [
-        "C:\\Users\\eloic\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\eloi.carbo\\AppData\\Roaming\\NuGet\\NuGet.Config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
@@ -53,7 +53,7 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.400"
+      "SdkAnalysisLevel": "11.0.100"
     },
     "frameworks": {
       "net10.0": {
@@ -75,7 +75,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.100/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",
