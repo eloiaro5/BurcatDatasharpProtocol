@@ -163,6 +163,15 @@ BurcatTranslator.Add<MyEnum>(
     new Guid("44444444-4444-4444-4444-444444444444"));
 ```
 
+For an enum decorated with `BurcatIdentityAttribute`, its declared identity can
+be used directly:
+
+```csharp
+BurcatTranslator.Add<MyEnum>();
+```
+
+This overload throws `InvalidOperationException` if the attribute is missing.
+
 ## Providers
 
 Providers are the point where protocol data becomes application behavior.

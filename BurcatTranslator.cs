@@ -49,6 +49,16 @@ namespace BurcatProtocol
         /// <returns><see langword="true"/> when the translator was added; otherwise, <see langword="false"/>.</returns>
         public static bool Add<T>(Guid classID) where T : Enum => Add(classID, v => BitConverter.GetBytes(Convert.ToInt64(v)), t => (T)Enum.ToObject(typeof(T), BitConverter.ToInt64(t)));
 
+        /// <summary>Registers an enum translator using the identity declared on the enum.</summary>
+        /// <typeparam name="T">The enum type to translate.</typeparam>
+        /// <returns><see langword="true"/> when the translator was added; otherwise, <see langword="false"/>.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when the enum has no <see cref="BurcatIdentityAttribute"/>.</exception>
+        public static bool Add<T>() where T : Enum
+        {
+            if (Attribute.GetCustomAttribute(typeof(T), typeof(BurcatIdentityAttribute)) is BurcatIdentityAttribute identity) return Add<T>(identity.Identity);
+            throw new InvalidOperationException($"The enum {typeof(T).Name} must declare a {nameof(BurcatIdentityAttribute)}.");
+        }
+
         /// <summary>
         /// Removes a translator by class identity.
         /// </summary>
