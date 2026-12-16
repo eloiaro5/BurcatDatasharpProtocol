@@ -348,7 +348,7 @@ namespace BurcatProtocol
             Add(new("00000000-0000-0000-0000-F00000000009"), BitConverter.GetBytes, t => BitConverter.ToInt128(t));
             Add(new("00000000-0000-0000-0000-F00000000010"), BitConverter.GetBytes, t => BitConverter.ToSingle(t));
             Add(new("00000000-0000-0000-0000-F00000000011"), BitConverter.GetBytes, t => BitConverter.ToDouble(t));
-            Add(new("00000000-0000-0000-0000-F00000000012"), v => [.. decimal.GetBits(v).SelectMany(BitConverter.GetBytes)], t => (decimal)BitConverter.ToInt64(t));
+            Add(new("00000000-0000-0000-0000-F00000000012"), v => [.. decimal.GetBits(v).SelectMany(BitConverter.GetBytes)], t => new decimal(SpanTranslation(t, 4, i => BitConverter.ToInt32(i, 0))));
             Add(new("00000000-0000-0000-0000-F00000000013"), BitConverter.GetBytes, t => BitConverter.ToChar(t));
             Add(new("00000000-0000-0000-0000-F00000000014"), Encoding.UTF8.GetBytes, Encoding.UTF8.GetString);
             Add(new("00000000-0000-0000-0000-F00000000015"), v => BitConverter.GetBytes(v.ToBinary()), t => DateTime.FromBinary(BitConverter.ToInt64(t)));
